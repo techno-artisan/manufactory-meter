@@ -130,19 +130,21 @@
 - [ ] AK-31: Angenommen keine gespeicherten Aufrufe, wenn der Admin die Seite öffnet, dann sieht er den Hinweis „Noch keine API-Aufrufe“ und den Befehl `php artisan tokens:import` als Hinweis zum Einlesen.
 - [ ] AK-32: Angenommen gespeicherte Aufrufe, aber keiner passt zu den Filtern, wenn die Seite angezeigt wird, dann sieht der Admin den Hinweis „Keine Aufrufe für diese Filter“ und kann die Filter zurücksetzen; danach gilt wieder der Standard-Zeitraum aus AK-12.
 
-### Befehl `rates:fetch`
+### Befehl `rates:fetch` und automatischer Lauf
 - [ ] AK-33: Angenommen der älteste gespeicherte Aufruf ist vom 01.10.2026 und es sind keine EZB-Kurse gespeichert, wenn der Betreiber `php artisan rates:fetch` ausführt, dann sind danach alle von der EZB veröffentlichten USD-Kurse vom 01.10.2026 bis heute gespeichert, der Befehl meldet „Gespeichert: n Kurse“ und endet mit Exit-Code 0.
 - [ ] AK-34: Angenommen alle Kurse bis gestern sind schon gespeichert, wenn der Befehl erneut läuft, dann speichert er nur fehlende Tage, ändert keinen gespeicherten Kurs und legt keinen Tag doppelt an.
 - [ ] AK-35: Angenommen keine gespeicherten Aufrufe, wenn der Befehl läuft, dann speichert er den neuesten veröffentlichten EZB-Kurs und endet mit Exit-Code 0.
 - [ ] AK-36: Angenommen die EZB ist nicht erreichbar, antwortet mit Fehler oder liefert unlesbare Daten, wenn der Befehl läuft, dann bricht er mit einer Fehlermeldung ab, die den Grund nennt, endet mit Exit-Code ungleich 0, und die gespeicherten Kurse sind unverändert.
 - [ ] AK-37: Angenommen die Umgebung ist `production`, wenn der Befehl ausgeführt wird, dann läuft er ohne Rückfrage wie in jeder anderen Umgebung.
 - [ ] AK-38: Angenommen ein Lauf des Befehls, wenn er fertig ist, dann sind die gespeicherten Aufrufe unverändert.
+- [ ] AK-39: Angenommen die Aufgabenplanung des Projekts läuft, wenn es 17:00 Uhr deutsche Zeit ist, dann startet `rates:fetch` automatisch, genau einmal pro Tag, ohne dass der Betreiber etwas tut.
+- [ ] AK-40: Angenommen der automatische Lauf scheitert (z. B. EZB nicht erreichbar), wenn er endet, dann steht der Fehler mit Grund im Log der Anwendung, die gespeicherten Kurse sind unverändert, und der nächste automatische Lauf holt die fehlenden Tage nach.
 
 ### Zugang und Leistung
-- [ ] AK-39: Angenommen ein angemeldeter Admin, wenn er die Seite ansieht, dann gibt es keine Schaltflächen zum Anlegen, Ändern oder Löschen.
-- [ ] AK-40: Angenommen 100.000 gespeicherte Aufrufe über 365 Tage und EZB-Kurse für alle diese Tage auf einem normalen Entwicklerrechner, wenn der Admin die Seite lädt, einen Filter setzt, sortiert oder den Kurs-Modus umschaltet, dann ist die Seite jeweils nach höchstens 2 Sekunden angezeigt.
-- [ ] AK-41: Angenommen ein nicht angemeldeter Besucher, wenn er die Seite aufruft, dann wird er zur Anmeldeseite geleitet und sieht keine Zahlen.
-- [ ] AK-42: Angenommen die Umgebung ist `production`, wenn ein angemeldeter Benutzer die Seite aufruft, dann wird der Zugang verweigert (bestehende Regel des Panels).
+- [ ] AK-41: Angenommen ein angemeldeter Admin, wenn er die Seite ansieht, dann gibt es keine Schaltflächen zum Anlegen, Ändern oder Löschen.
+- [ ] AK-42: Angenommen 100.000 gespeicherte Aufrufe über 365 Tage und EZB-Kurse für alle diese Tage auf einem normalen Entwicklerrechner, wenn der Admin die Seite lädt, einen Filter setzt, sortiert oder den Kurs-Modus umschaltet, dann ist die Seite jeweils nach höchstens 2 Sekunden angezeigt.
+- [ ] AK-43: Angenommen ein nicht angemeldeter Besucher, wenn er die Seite aufruft, dann wird er zur Anmeldeseite geleitet und sieht keine Zahlen.
+- [ ] AK-44: Angenommen die Umgebung ist `production`, wenn ein angemeldeter Benutzer die Seite aufruft, dann wird der Zugang verweigert (bestehende Regel des Panels).
 
 ## Edge Cases
 - EC-1: „bis“ liegt vor „von“: keine Modellzeilen, Hinweis aus AK-32; kein Absturz.
@@ -161,11 +163,12 @@
 ## Technische Anforderungen
 - Die Seite greift nur lesend auf Aufrufe und Kurse zu und stellt keine Verbindung nach außen her.
 - Nur der Befehl `rates:fetch` greift auf das Internet zu, und nur auf die öffentliche Kursquelle der EZB.
+- Der automatische Lauf setzt voraus, dass die Aufgabenplanung des Projekts auf dem Rechner eingerichtet ist (Betriebsaufgabe des Betreibers, nicht Teil dieses Features); die Einrichtung ist in der Doku beschrieben.
 - Tests stellen keine echte Verbindung zur EZB her; Kursdaten in Tests sind erfunden oder lokal hinterlegt.
 - Testdaten sind erfunden: E-Mail-Adressen nur unter der Domain `example.test`, IDs zufällig erzeugt, keine Zeile und kein Wert aus echten Daten. Das gilt für Tests, Seeder, Factories und Beispiele in der Doku.
 
 ## Offene Fragen
-- [ ] Soll `rates:fetch` automatisch täglich laufen (Aufgabenplanung des Projekts), oder startet der Betreiber ihn selbst?
+- Keine
 
 ## Product Decisions
 - Eigene Seite „Modellübersicht“ mit einer Zeile je Modell; bestehende Seiten bleiben ohne Euro: klarer Überblick je Modell ohne Umbau von PROJ-2 bis PROJ-5 (2026-12-06)
@@ -186,3 +189,4 @@
 - Ein Spec für Seite und Befehl: der EZB-Modus der Seite ist ohne den Befehl nicht nutzbar (2026-12-06)
 - Höchstens 2 Sekunden bei 100.000 Aufrufen: gleiche Mengen-Anforderung wie PROJ-3 (2026-12-06)
 - Spec vom Betreiber freigegeben (2026-12-06)
+- `rates:fetch` läuft automatisch täglich um 17:00 Uhr deutsche Zeit über die Aufgabenplanung des Projekts und bleibt von Hand startbar: Kurse bleiben ohne Handarbeit aktuell; 17:00 Uhr, weil die EZB ihre Kurse gegen 16:00 Uhr veröffentlicht (2026-12-06)

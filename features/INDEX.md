@@ -2,7 +2,7 @@
 
 Jedes Feature hat einen eigenen Ordner `features/<ordner>/` mit der Spezifikation in `spec.md`.
 
-Nächste freie ID: PROJ-6
+Nächste freie ID: PROJ-7
 
 | ID | Feature | Status | Ordner |
 |----|---------|--------|--------|
@@ -11,5 +11,6 @@ Nächste freie ID: PROJ-6
 | PROJ-3 | Daily Usage Overview | Approved | features/PROJ-3-daily-usage-overview/ |
 | PROJ-4 | Auswertung nach Session | Approved | features/PROJ-4-session-auswertung/ |
 | PROJ-5 | CSV-Export der API-Aufrufe | Planned | features/PROJ-5-csv-export/ |
+| PROJ-6 | Kosten pro Modell in Euro | Planned | features/PROJ-6-kosten-pro-modell-euro/ |
 
 **Bau-Reihenfolge:** noch keine
